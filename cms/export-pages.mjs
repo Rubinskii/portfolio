@@ -17,10 +17,13 @@ if (new Set(portfolio.projects.map((project) => project.id)).size !== portfolio.
   throw new Error('The portfolio contains duplicate project addresses')
 }
 
-const files = new Map()
-for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'script.js', 'styles.css', 'data/layout.js']) {
+const stylesheet = await readFile(new URL('styles.css', root), 'utf8')
+const stylesheetVersion = createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)
+const files = new Map([['styles.css', stylesheet]])
+for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'script.js', 'data/layout.js']) {
   const source = await readFile(new URL(path, root), 'utf8')
   files.set(path, source
+    .replace('href="styles.css"', `href="styles.css?v=${stylesheetVersion}"`)
     .replace('<script src="script.js" defer>', '<script src="script.js" data-static-portfolio defer>')
     .replace(/<dd data-profile="exhibitions">[^]*?<\/dd>/g, '<dd data-profile="exhibitions" hidden></dd>'))
 }
