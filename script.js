@@ -19,7 +19,6 @@
   let settings;
   let previewTools;
   let activeStudio;
-  let email = "rubendejonghe05@gmail.com";
   let openItem;
   let imageIndex = 0;
 
@@ -413,47 +412,6 @@
     }
   }
 
-  async function copyEmail(email) {
-    try {
-      await navigator.clipboard.writeText(email);
-      return true;
-    } catch {
-      // Local files and browsers with restricted clipboard access can use a selection.
-    }
-
-    const active = document.activeElement;
-    const field = document.createElement("textarea");
-    field.value = email;
-    field.readOnly = true;
-    field.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
-    document.body.appendChild(field);
-
-    try {
-      field.focus({ preventScroll: true });
-      field.select();
-      field.setSelectionRange(0, email.length);
-      return document.execCommand("copy");
-    } catch {
-      return false;
-    } finally {
-      field.remove();
-      active?.focus({ preventScroll: true });
-    }
-  }
-
-  document.querySelectorAll(".contact-action").forEach((action) => {
-    const button = action.querySelector("[data-copy-email]");
-    const status = action.querySelector(".copy-status");
-    let clearStatus;
-
-    button.addEventListener("click", async () => {
-      const copied = await copyEmail(email);
-      window.clearTimeout(clearStatus);
-      status.textContent = copied ? "Email copied" : email;
-      if (copied) clearStatus = window.setTimeout(() => { status.textContent = ""; }, 2400);
-    });
-  });
-
   document.addEventListener("click", (event) => {
     const videoToggle = event.target.closest("[data-video-toggle]");
     if (!videoToggle) return;
@@ -502,11 +460,10 @@
     if (settings.copyright !== null && settings.copyright !== undefined) {
       document.querySelector(".footer-copyright").textContent = settings.copyright;
     }
-    if (settings.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)) email = settings.email;
     const address = document.querySelector("[data-email]");
-    if (address) {
-      address.href = `mailto:${email}`;
-      address.textContent = email;
+    if (address && settings.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)) {
+      address.href = `mailto:${settings.email}`;
+      address.textContent = settings.email;
     }
     const instagram = document.querySelector("[data-instagram]");
     if (instagram && settings.instagram?.startsWith("https://")) instagram.href = settings.instagram;

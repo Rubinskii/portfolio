@@ -14,10 +14,7 @@
       <a class="site-name" href="index.html">Ruben Dejonghe</a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="work.html" aria-current="page">Work</a>
-        <span class="contact-action">
-          <button type="button" data-copy-email>Contact</button>
-          <span class="copy-status" role="status"></span>
-        </span>
+        <a href="#contact">Contact</a>
       </nav>
     </header>
 
@@ -33,14 +30,32 @@
       <div id="work-overview" role="region" aria-label="Projects and archive" tabindex="0"></div>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="contact" tabindex="-1">
+      <div class="footer-profile">
+        <dl class="footer-details">
+          <div>
+            <dt>Experience</dt>
+            <dd data-profile="experience">Intern at Somekind, 2026.</dd>
+          </div>
+          <div>
+            <dt>Education</dt>
+            <dd data-profile="education">LUCA Visual Design Graphic Studio</dd>
+            <dd data-profile="education">VIVES short-track Educational Bachelor's degree</dd>
+          </div>
+          <div>
+            <dt>Exhibitions</dt>
+            <dd data-profile="exhibitions"><a class="exhibition-link" href="project.html?id=senses-het-perron">Senses – Het Perron Ieper</a></dd>
+          </div>
+        </dl>
+        <dl class="footer-contact">
+          <dt>Contact</dt>
+          <dd><a data-instagram href="https://www.instagram.com/rubendejonghe.erde/">Instagram</a></dd>
+          <dd><a data-email href="mailto:rubendejonghe05@gmail.com">rubendejonghe05@gmail.com</a></dd>
+        </dl>
+      </div>
       <div class="footer-bottom">
         <small class="footer-copyright">© ERDE</small>
         <a class="back-to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span></a>
-        <span class="footer-contact contact-action">
-          <button type="button" data-copy-email>Contact</button>
-          <span class="copy-status" role="status"></span>
-        </span>
       </div>
     </footer>
 
