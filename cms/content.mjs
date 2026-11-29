@@ -136,9 +136,10 @@ export function publicPortfolio(data, preview, slug) {
     settings: settings ? {
       siteName: settings.siteName, copyright: settings.copyright, email: settings.email,
       instagram: settings.instagram, experience: settings.experience, education: settings.education,
-      exhibitions: (settings.exhibitions || []).map((exhibition) => {
+      exhibitions: (settings.exhibitions || []).flatMap((exhibition) => {
         const project = known.get(exhibition.project?._ref)
-        return {title: exhibition.title, id: project?.presentation === 'detail' && !project.hidden ? project.id : undefined}
+        if (exhibition.project && (!project || project.hidden)) return []
+        return [{title: exhibition.title, id: project?.presentation === 'detail' ? project.id : undefined}]
       }),
       editId: preview ? settings._id : undefined,
     } : null,

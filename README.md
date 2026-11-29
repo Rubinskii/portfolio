@@ -51,6 +51,12 @@ Voor video gebruikt de site dezelfde stille autoplay en lusweergave. Upload webk
 
 ## Online zetten
 
-Gebruik een host die Node.js en HTTPS ondersteunt. Stel `SANITY_STUDIO_PREVIEW_URL` in op je definitieve HTTPS-origin en voeg diezelfde origin met **Allow credentials** toe in Sanity Manage. Configureer daar ook de project-ID, dataset en Viewer-token als omgevingsvariabelen voor de host. Gebruik `npm ci && npm run build` als buildcommando en `npm start` als startcommando. Het platform kan `PORT` zelf bepalen. Site en Studio delen hetzelfde domein en de Studio staat op `/studio/`. De read-token blijft op de server.
+GitHub Actions publiceert de [portfolio](https://rubinskii.github.io/portfolio/) vanuit `main`. De workflow **Publish portfolio** haalt in de build alleen gepubliceerde inhoud op. De zichtbare projecten en rijen gaan naar GitHub Pages. Beelden en video’s laden via Sanity. Een wijziging in Studio verschijnt zodra de volgende publicatie slaagt. Via **Actions → Publish portfolio → Run workflow** kun je direct een build starten. Een geplande build controleert om het halfuur. GitHub kan de planning na 60 dagen zonder repository-activiteit pauzeren.
+
+De workflow leest de project-ID en dataset uit het afgeschermde Actions-environment `sanity-pages-build`. Alleen de buildstap ontvangt daar de Viewer-token als secret. `npm run build:pages` maakt lokaal dezelfde export in `.generated/pages`.
+
+Voor een live voorbeeld met concepten start je lokaal `npm start` en open je [Studio](http://localhost:8000/studio/). Als je Studio op Sanity host, stel dan `SANITY_STUDIO_PUBLIC_URL=https://rubinskii.github.io/portfolio/` in voor de link naar de gepubliceerde site.
+
+Gebruik concepten voor vertrouwelijke projectinformatie. Een verborgen project of rij verdwijnt van de site na de volgende publicatie. Datasetbestanden blijven via hun CDN-adres bereikbaar. Gebruik afgeschermde opslag voor vertrouwelijke media. [Sanity beeld- en bestandsopslag](https://www.sanity.io/docs/content-lake/assets)
 
 Voor de lokale catalogus met beelden heb je `assets/portfolio` nodig. Open in die projectmap `index.html` direct of draai `npm start` zonder `.env`.

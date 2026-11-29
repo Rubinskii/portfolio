@@ -5,6 +5,7 @@ import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import {schemaTypes} from './studio/schema.mjs'
 
 const siteUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:8000'
+const publicSiteUrl = process.env.SANITY_STUDIO_PUBLIC_URL
 
 export default defineConfig({
   name: 'erde',
@@ -19,6 +20,14 @@ export default defineConfig({
     actions: (actions, {schemaType}) => schemaType === 'portfolioSettings'
       ? actions.filter(({action}) => ['publish', 'discardChanges', 'restore'].includes(action))
       : actions,
+    productionUrl: async (previous, {document}) => {
+      if (!publicSiteUrl) return previous
+      if (document._type === 'portfolioSettings') return publicSiteUrl
+      if (document._type !== 'portfolioProject' || document.hidden || !document.slug?.current) return previous
+      const id = encodeURIComponent(document.slug.current)
+      const path = document.presentation === 'detail' ? `project.html?id=${id}` : `work.html#${id}`
+      return new URL(path, publicSiteUrl).href
+    },
   },
   plugins: [
     structureTool({
@@ -31,7 +40,7 @@ export default defineConfig({
         ),
       ]),
     }),
-    presentationTool({
+    ...(!publicSiteUrl ? [presentationTool({
       title: 'Live voorbeeld',
       previewUrl: {
         initial: siteUrl,
@@ -57,6 +66,6 @@ export default defineConfig({
           portfolioSettings: defineLocations({locations: [{title: 'Homepage', href: '/'}]}),
         },
       },
-    }),
+    })] : []),
   ],
 })

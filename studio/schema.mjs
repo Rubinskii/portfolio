@@ -131,6 +131,14 @@ const project = defineType({
     {name: 'notes', title: 'Extra gegevens'},
   ],
   initialValue: {presentation: 'detail', hidden: false},
+  validation: (rule) => rule.custom((document) => {
+    const publishedId = document?._id?.replace(/^(drafts\.|versions\.[^.]+\.)/, '')
+    if (!publishedId || publishedId.includes('.')) return true
+    const containsHiddenContent = document.hidden || document.layout?.some((row) => row.hidden)
+    return containsHiddenContent
+      ? 'Houd dit project als concept om verborgen gegevens buiten de openbare Sanity-API te houden.'
+      : true
+  }),
   fields: [
     orderRankField({type: 'portfolioProject'}),
     defineField({name: 'title', title: 'Titel', type: 'string', group: 'general', validation: (rule) => rule.required()}),

@@ -10,6 +10,7 @@
     "studio": "node --env-file-if-exists=.env node_modules/@sanity/cli/bin/run.js dev --host localhost",
     "build": "npm run build:preview && npm run build:studio",
     "build:preview": "esbuild cms/visual-editing.mjs --bundle --format=esm --minify --outfile=.generated/visual-editing.js",
+    "build:pages": "node --env-file-if-exists=.env cms/export-pages.mjs",
     "build:studio": "node --env-file-if-exists=.env node_modules/@sanity/cli/bin/run.js build",
     "migrate": "node --env-file-if-exists=.env cms/migrate.mjs",
     "migrate:dry-run": "node cms/migrate.mjs --dry-run"

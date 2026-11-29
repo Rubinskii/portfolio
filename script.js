@@ -1,5 +1,6 @@
 (() => {
   const page = document.body.dataset.page;
+  const staticPortfolio = document.currentScript?.hasAttribute("data-static-portfolio");
   const params = new URLSearchParams(window.location.search);
   const categoryLabels = {
     graphic: "Graphic design",
@@ -557,6 +558,18 @@
   }
 
   async function fetchPortfolio() {
+    if (staticPortfolio) {
+      const response = await fetch("./content/portfolio.json", {cache: "no-cache"});
+      if (!response.ok) throw new Error("Portfolio unavailable");
+      const content = await response.json();
+      const project = page === "project" && content.projects.find((item) => item.id === params.get("id"));
+      if (project?.layoutUrl) {
+        const layout = await fetch(`./${project.layoutUrl}`);
+        if (!layout.ok) throw new Error("Project unavailable");
+        project.layout = await layout.json();
+      }
+      return content;
+    }
     if (location.protocol === "file:") return {source: "legacy"};
     const query = page === "project" && params.has("id") ? `?id=${encodeURIComponent(params.get("id"))}` : "";
     const response = await fetch(`./api/portfolio${query}`, {cache: "no-store"});

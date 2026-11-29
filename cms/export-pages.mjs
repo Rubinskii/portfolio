@@ -1,0 +1,50 @@
+import {createHash} from 'node:crypto'
+import {mkdir, readFile, rm, writeFile} from 'node:fs/promises'
+import {sanityClient} from './config.mjs'
+import {portfolioContent, publicPortfolio} from './content.mjs'
+
+const root = new URL('../', import.meta.url)
+const output = new URL('.generated/pages/', root)
+const token = process.env.SANITY_READ_TOKEN?.trim()
+const data = await portfolioContent(sanityClient(token), false)
+if (!data.settings) throw new Error('Portfolio settings are unavailable in Sanity')
+if (data.projects.some((project) => /^(drafts|versions)\./.test(project._id))) {
+  throw new Error('Expected published Sanity documents only')
+}
+
+const portfolio = publicPortfolio(data, false)
+if (new Set(portfolio.projects.map((project) => project.id)).size !== portfolio.projects.length) {
+  throw new Error('The portfolio contains duplicate project addresses')
+}
+
+const files = new Map()
+for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'script.js', 'styles.css', 'data/layout.js']) {
+  const source = await readFile(new URL(path, root), 'utf8')
+  files.set(path, source
+    .replace('<script src="script.js" defer>', '<script src="script.js" data-static-portfolio defer>')
+    .replace(/<dd data-profile="exhibitions">[^]*?<\/dd>/g, '<dd data-profile="exhibitions" hidden></dd>'))
+}
+
+for (const project of portfolio.projects) {
+  if (!project.detail) continue
+  const {layout} = publicPortfolio(data, false, project.id).projects.find((entry) => entry.id === project.id)
+  const payload = JSON.stringify(layout)
+  const hash = createHash('sha256').update(payload).digest('hex')
+  project.layoutUrl = `content/projects/${hash}.json`
+  files.set(project.layoutUrl, payload)
+}
+files.set('content/portfolio.json', JSON.stringify(portfolio))
+files.set('photography.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=work.html"><title>Work | Ruben Dejonghe</title><a href="work.html">View the work overview</a></html>\n')
+
+const confidential = [token, process.env.SANITY_IMPORT_TOKEN?.trim()].filter(Boolean)
+if ([...files.values()].some((file) => confidential.some((secret) => file.includes(secret)))) {
+  throw new Error('A credential was found in the public output')
+}
+
+await rm(output, {recursive: true, force: true})
+for (const [path, content] of files) {
+  const file = new URL(path, output)
+  await mkdir(new URL('.', file), {recursive: true})
+  await writeFile(file, content)
+}
+console.log(`Built ${portfolio.projects.length} published projects for GitHub Pages.`)
