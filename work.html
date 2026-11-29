@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Work overview | Ruben Dejonghe</title>
+    <meta name="description" content="Design, photography, video and archive by Ruben Dejonghe.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="data/layout.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body data-page="work">
+    <header class="site-header layout-grid" id="top">
+      <a class="site-name" href="index.html">Ruben Dejonghe</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="work.html" aria-current="page">Work</a>
+        <span class="contact-action">
+          <button type="button" data-copy-email>Contact</button>
+          <span class="copy-status" role="status"></span>
+        </span>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <div class="work-heading">
+        <h1 class="page-title">Work overview</h1>
+        <div class="work-density" role="group" aria-label="Projects per row">
+          <button type="button" data-columns="3" aria-label="3 projects per row" aria-pressed="false">3</button>
+          <button type="button" data-columns="5" aria-label="5 projects per row" aria-pressed="true">5</button>
+          <button type="button" data-columns="10" aria-label="10 projects per row" aria-pressed="false">10</button>
+        </div>
+      </div>
+      <div id="work-overview" role="region" aria-label="Projects and archive" tabindex="0"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-bottom">
+        <small class="footer-copyright">© ERDE</small>
+        <a class="back-to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span></a>
+        <span class="footer-contact contact-action">
+          <button type="button" data-copy-email>Contact</button>
+          <span class="copy-status" role="status"></span>
+        </span>
+      </div>
+    </footer>
+
+    <dialog class="image-viewer" id="image-viewer" aria-labelledby="viewer-title">
+      <div class="viewer-content">
+        <div class="viewer-header">
+          <h2 id="viewer-title"></h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <img class="viewer-image" id="viewer-image" alt="" hidden>
+        <div class="viewer-video" id="viewer-video" hidden></div>
+        <div class="viewer-controls" id="viewer-controls">
+          <button type="button" id="viewer-prev">Previous</button>
+          <span id="viewer-count" aria-live="polite"></span>
+          <button type="button" id="viewer-next">Next</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

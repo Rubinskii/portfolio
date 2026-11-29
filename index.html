@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ruben Dejonghe</title>
+    <meta name="description" content="Selected work by Ruben Dejonghe.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="data/layout.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body data-page="home">
+    <header class="site-header layout-grid" id="top">
+      <a class="site-name" href="index.html" aria-current="page">Ruben Dejonghe</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="work.html">Work</a>
+        <span class="contact-action">
+          <button type="button" data-copy-email>Contact</button>
+          <span class="copy-status" role="status"></span>
+        </span>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <h1 class="page-title home-title">Selected work</h1>
+      <div class="featured-grid layout-grid" id="featured-work"></div>
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="footer-profile">
+        <dl class="footer-details">
+          <div>
+            <dt>Experience</dt>
+            <dd data-profile="experience">Intern at Somekind, 2026.</dd>
+          </div>
+          <div>
+            <dt>Education</dt>
+            <dd data-profile="education">LUCA Visual Design Graphic Studio</dd>
+            <dd data-profile="education">VIVES short-track Educational Bachelor's degree</dd>
+          </div>
+          <div>
+            <dt>Exhibitions</dt>
+            <dd data-profile="exhibitions"><a class="exhibition-link" href="project.html?id=senses-het-perron">Senses – Het Perron Ieper</a></dd>
+          </div>
+        </dl>
+        <dl class="footer-contact">
+          <dt>Contact</dt>
+          <dd><a data-instagram href="https://www.instagram.com/rubendejonghe.erde/">Instagram</a></dd>
+          <dd><a data-email href="mailto:rubendejonghe05@gmail.com">rubendejonghe05@gmail.com</a></dd>
+        </dl>
+      </div>
+      <div class="footer-bottom">
+        <small class="footer-copyright">© ERDE</small>
+        <a class="back-to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+
+    <dialog class="image-viewer" id="image-viewer" aria-labelledby="viewer-title">
+      <div class="viewer-content">
+        <div class="viewer-header">
+          <h2 id="viewer-title"></h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <img class="viewer-image" id="viewer-image" alt="" hidden>
+        <div class="viewer-video" id="viewer-video" hidden></div>
+        <div class="viewer-controls" id="viewer-controls">
+          <button type="button" id="viewer-prev">Previous</button>
+          <span id="viewer-count" aria-live="polite"></span>
+          <button type="button" id="viewer-next">Next</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

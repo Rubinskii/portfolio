@@ -1,0 +1,52 @@
+# ERDE Portfolio
+
+Deze portfolio gebruikt HTML, CSS en JavaScript voor de website en Sanity Studio voor het beheer. Work toont ook de fotoprojecten en biedt een keuze uit 3, 5 of 10 projecten per rij. Het oude adres `photography.html` verwijst door naar Work. De site ondersteunt fotogalerijen, video’s en een detailraster. Installatie en import zijn eenmalig. Daarna voeg je werk en media toe en pas je composities aan via Studio.
+
+## Eenmalig instellen
+
+1. **Maak je Sanity-project aan.** Meld je aan, kies **Create project** en maak een lege dataset `production`. Noteer het **Project ID**. Kies een **private dataset** als verborgen maar gepubliceerde projectgegevens buiten bereik van de openbare API moeten blijven. Een private dataset vereist Growth of Enterprise. Je kunt op Free met een openbare dataset werken en vertrouwelijke projectteksten als concept houden of terugtrekken met **Unpublish**. De website haalt verborgen projecten in beide gevallen uit de publieke weergave. [Sanity Manage](https://www.sanity.io/manage) · [Datasetinstellingen](https://www.sanity.io/docs/content-lake/datasets)
+2. **Sta je Studio-adres toe.** Voeg in je project onder **Settings → API → CORS Origins** de origin `http://localhost:8000` toe met **Allow credentials**. Gebruik exact dat adres in je browser. Voeg later ook je eigen HTTPS-domein toe als je de site daar host. [CORS in Sanity](https://www.sanity.io/docs/content-lake/cors)
+3. **Maak twee API-tokens.** Maak onder **Settings → API → Tokens** een **Viewer**-token voor de site en een tijdelijke **Editor**-token voor de import. Studio zelf gebruikt je Sanity-login. Bewaar de tokens lokaal in `.env` of in de geheime omgevingsvariabelen van je host. [Sanity API-tokens](https://www.sanity.io/docs/content-lake/http-auth)
+4. **Vul lokaal de instellingen in.** Installeer de geteste Node.js 22 LTS-lijn, minimaal 22.12. Open de terminal in deze projectmap en voer uit. [Node.js downloaden](https://nodejs.org/en/download/)
+
+   ```sh
+   npm ci
+   cp .env.example .env
+   ```
+
+   Open `.env` en vul `SANITY_STUDIO_PROJECT_ID`, `SANITY_READ_TOKEN` en `SANITY_IMPORT_TOKEN` in. Gebruik nooit het prefix `SANITY_STUDIO_` voor tokens. Dat prefix is voor publieke Studio-instellingen.
+
+5. **Importeer je portfolio en start de beheeromgeving.** Voer deze commando’s uit.
+
+   ```sh
+   npm run migrate:dry-run
+   npm run migrate
+   npm run build
+   npm start
+   ```
+
+   Open [Sanity Studio](http://localhost:8000/studio/) en meld je aan. [De website](http://localhost:8000/) draait op hetzelfde adres. Controleer enkele projecten en verwijder daarna de Editor-token uit `.env` en uit Sanity Manage. De Viewer-token blijft nodig voor de website en conceptpreview.
+
+De import gebruikt de bestaande WebP’s en MP4’s uit `assets/portfolio`. De lokale bronbestanden blijven beschikbaar als reserve. De controle vindt 23 werken, 14 detailpagina’s en 209 unieke mediabestanden. Op de detailpagina’s blijven 128 items zichtbaar en staan 41 extra items in verborgen rijen. Een geslaagde import is eenmalig. Daarna bewerk je de inhoud in Studio.
+
+## Werken in Studio
+
+| Wat wil je wijzigen? | Waar doe je dat? |
+| --- | --- |
+| Een project aanmaken, aanpassen of verwijderen | **Inhoud → Projecten**. Genereer bij een nieuw project een adres en publiceer. |
+| Een project verbergen | Schakel **Verbergen op de site** in en publiceer. Gebruik **Unpublish** om de gepubliceerde versie terug te trekken. |
+| Projecten, rijen en beelden herschikken | Versleep projecten in de projectlijst. Sleep binnen een project de rijen, items in een rij of galerij-items met hun handgreep. |
+| Een project op de startpagina zetten | **Homepage en contact**. Selecteer een project voor een van de drie bestaande posities. |
+| Categorie en fotografie | Maak een categorie aan onder **Categorieën** en wijs die toe aan een project. Schakel **Fotografiecategorie** in om projecten met een detailpagina in Work het label **Series** te geven. |
+| Detailpagina, galerij of losstaand beeld | Kies bij **Gegevens → Weergave op de site** hoe bezoekers het project openen. In **Omslag** vervang je het overzichtsbeeld of voeg je een losstaande MP4 toe. |
+| Een detailpagina opbouwen | Voeg in **Projectpagina** beeldrijen en tekstblokken toe. Een beeldrij accepteert meerdere afbeeldingen en MP4-video’s. Vervang het openingsbeeld van een geïmporteerd project in de rij **Openingsbeeld**. Schakel **Rij verbergen** uit om een bewaarde rij te tonen. |
+| Raster, uitsnede en tussenruimte instellen | Open bij een beeld **Raster en uitsnede**. Kies groot, middel, klein of eigen rastermaten. Een eigen breedte, hoogte of verhouding, startkolom en uitlijning passen binnen 24 kolommen. Witruimte stel je in per beeld, rij of tekstblok. Bij overlappende kaders schuift het volgende beeld naar een nieuwe rasterrij. |
+| Een concept bekijken | Open **Live voorbeeld** in Studio. Klik in de preview op een ondersteund beeld of tekstveld om naar het bijbehorende veld in Studio te springen. Open je [publieke weergave](http://localhost:8000/api/preview/disable) via deze link om conceptmodus op dat adres af te sluiten. |
+
+Voor video gebruikt de site dezelfde stille autoplay en lusweergave. Upload webklare MP4’s, bij voorkeur H.264 met een posterbeeld. Sanity levert afbeeldingen in verschillende breedtes vanaf zijn CDN met automatische formaatkeuze. Beelden onderaan laden wanneer ze in de buurt van het scherm komen. Datasetbestanden zijn via hun directe CDN-link bereikbaar, ook bij een private dataset. [Sanity beeld- en bestandsopslag](https://www.sanity.io/docs/content-lake/assets)
+
+## Online zetten
+
+Gebruik een host die Node.js en HTTPS ondersteunt. Stel `SANITY_STUDIO_PREVIEW_URL` in op je definitieve HTTPS-origin en voeg diezelfde origin met **Allow credentials** toe in Sanity Manage. Configureer daar ook de project-ID, dataset en Viewer-token als omgevingsvariabelen voor de host. Gebruik `npm ci && npm run build` als buildcommando en `npm start` als startcommando. Het platform kan `PORT` zelf bepalen. Site en Studio delen hetzelfde domein en de Studio staat op `/studio/`. De read-token blijft op de server.
+
+Een versie zonder Sanity-configuratie gebruikt de huidige lokale catalogus. Je kunt `index.html` direct openen of lokaal `npm start` draaien zonder `.env`. Voor de gekoppelde versie hoort het beheer via Studio te gebeuren.
