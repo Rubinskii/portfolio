@@ -460,7 +460,7 @@ img {
 }
 
 #contact {
-  margin-block-start: clamp(10rem, 22vw, 24rem);
+  margin-block-start: clamp(20rem, 75svh, 56rem);
 }
 
 .project-navigation {
