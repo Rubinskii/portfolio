@@ -459,6 +459,10 @@ img {
   color: var(--muted);
 }
 
+#contact {
+  margin-block-start: clamp(6.5rem, 15vw, 16rem);
+}
+
 .project-navigation {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
