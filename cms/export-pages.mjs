@@ -5,6 +5,8 @@ import {portfolioContent, publicPortfolio} from './content.mjs'
 
 const root = new URL('../', import.meta.url)
 const output = new URL('.generated/pages/', root)
+const publicSiteUrl = new URL(process.env.PORTFOLIO_PUBLIC_URL || 'https://rubendejonghe.be/')
+if (!publicSiteUrl.pathname.endsWith('/')) publicSiteUrl.pathname += '/'
 const token = process.env.SANITY_READ_TOKEN?.trim()
 const data = await portfolioContent(sanityClient(token), false)
 if (!data.settings) throw new Error('Portfolio settings are unavailable in Sanity')
@@ -20,12 +22,18 @@ if (new Set(portfolio.projects.map((project) => project.id)).size !== portfolio.
 const stylesheet = await readFile(new URL('styles.css', root), 'utf8')
 const stylesheetVersion = createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)
 const files = new Map([['styles.css', stylesheet]])
+const canonicalPaths = {'index.html': './', 'work.html': 'work.html'}
 for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'script.js', 'data/layout.js']) {
   const source = await readFile(new URL(path, root), 'utf8')
-  files.set(path, source
+  let content = source
     .replace('href="styles.css"', `href="styles.css?v=${stylesheetVersion}"`)
-    .replace('<script src="script.js" defer>', '<script src="script.js" data-static-portfolio defer>')
-    .replace(/<dd data-profile="exhibitions">[^]*?<\/dd>/g, '<dd data-profile="exhibitions" hidden></dd>'))
+    .replace('<script src="script.js" defer>', `<script src="script.js" data-static-portfolio="${publicSiteUrl.href}" defer>`)
+    .replace(/<dd data-profile="exhibitions">[^]*?<\/dd>/g, '<dd data-profile="exhibitions" hidden></dd>')
+  if (canonicalPaths[path]) {
+    const canonicalUrl = new URL(canonicalPaths[path], publicSiteUrl)
+    content = content.replace('</head>', `  <link rel="canonical" href="${canonicalUrl.href}">\n  </head>`)
+  }
+  files.set(path, content)
 }
 
 for (const project of portfolio.projects) {

@@ -1,6 +1,7 @@
 (() => {
   const page = document.body.dataset.page;
-  const staticPortfolio = document.currentScript?.hasAttribute("data-static-portfolio");
+  const publicSiteUrl = document.currentScript?.dataset.staticPortfolio;
+  const staticPortfolio = publicSiteUrl !== undefined;
   const params = new URLSearchParams(window.location.search);
   const categoryLabels = {
     graphic: "Graphic design",
@@ -359,6 +360,12 @@
     const meta = [item.role || item.categoryLabel || categoryLabels[item.category], item.year].filter(Boolean).map(escapeHtml).join(" · ");
     const description = item.projectText || item.description;
     document.title = `${item.title} | ${settings?.siteName || "Ruben Dejonghe"}`;
+    if (publicSiteUrl) {
+      const canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      canonical.href = new URL(detailUrl(item), publicSiteUrl).href;
+      document.head.append(canonical);
+    }
 
     target.innerHTML = `
       <div class="project-heading layout-grid">

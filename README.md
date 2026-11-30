@@ -51,11 +51,11 @@ Voor video gebruikt de site dezelfde stille autoplay en lusweergave. Upload webk
 
 ## Online zetten
 
-GitHub Actions publiceert de [portfolio](https://rubinskii.github.io/portfolio/) vanuit `main`. De workflow **Publish portfolio** haalt in de build alleen gepubliceerde inhoud op. De zichtbare projecten en rijen gaan naar GitHub Pages. Beelden en video’s laden via Sanity. Een wijziging in Studio verschijnt zodra de volgende publicatie slaagt. Via **Actions → Publish portfolio → Run workflow** kun je direct een build starten. Een geplande build controleert om het halfuur. GitHub kan de planning na 60 dagen zonder repository-activiteit pauzeren.
+GitHub Actions publiceert de [portfolio](https://rubendejonghe.be/) vanuit `main`. De workflow **Publish portfolio** gebruikt het domein uit de GitHub Pages-instellingen als openbaar websiteadres en haalt in de build alleen gepubliceerde inhoud op. De zichtbare projecten en rijen gaan naar GitHub Pages. Beelden en video’s laden via Sanity. Een wijziging in Studio verschijnt zodra de volgende publicatie slaagt. Via **Actions → Publish portfolio → Run workflow** kun je direct een build starten. Een geplande build controleert om het halfuur. GitHub kan de planning na 60 dagen zonder repository-activiteit pauzeren.
 
 De workflow leest de project-ID en dataset uit het afgeschermde Actions-environment `sanity-pages-build`. Alleen de buildstap ontvangt daar de Viewer-token als secret. `npm run build:pages` maakt lokaal dezelfde export in `.generated/pages`.
 
-Beheer de portfolio online in [Sanity Studio](https://erde-portfoliobeheer.sanity.studio/). Voor een live voorbeeld met concepten start je lokaal `npm start` en open je [de lokale Studio](http://localhost:8000/studio/). De online Studio gebruikt `SANITY_STUDIO_PUBLIC_URL=https://rubinskii.github.io/portfolio/` om projecten op de publieke site te openen.
+Beheer de portfolio online in [Sanity Studio](https://erde-portfoliobeheer.sanity.studio/). Voor een live voorbeeld met concepten start je lokaal `npm start` en open je [de lokale Studio](http://localhost:8000/studio/). De online Studio gebruikt `SANITY_STUDIO_PUBLIC_URL=https://rubendejonghe.be/` om projecten op de publieke site te openen.
 
 Gebruik concepten voor vertrouwelijke projectinformatie. Een verborgen project of rij verdwijnt van de site na de volgende publicatie. Datasetbestanden blijven via hun CDN-adres bereikbaar. Gebruik afgeschermde opslag voor vertrouwelijke media. [Sanity beeld- en bestandsopslag](https://www.sanity.io/docs/content-lake/assets)
 
