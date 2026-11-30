@@ -121,13 +121,29 @@ img {
   place-items: start;
   min-inline-size: 1.5rem;
   min-block-size: 1.5rem;
-  background: var(--paper);
+  color: #fff;
   font-size: 1rem;
+  mix-blend-mode: difference;
 }
 
 .project-back:hover {
-  color: var(--muted);
   text-decoration: none;
+}
+
+@supports (backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1)) {
+  .project-back {
+    mix-blend-mode: normal;
+  }
+
+  .project-back span {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-block-start: 0.375rem;
+    color: transparent;
+    clip-path: polygon(0 50%, 36% 14%, 47% 25%, 25% 44%, 100% 44%, 100% 56%, 25% 56%, 47% 75%, 36% 86%);
+    -webkit-backdrop-filter: grayscale(1) invert(1) contrast(100);
+    backdrop-filter: grayscale(1) invert(1) contrast(100);
+  }
 }
 
 .site-nav {
