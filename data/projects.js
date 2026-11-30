@@ -89,6 +89,7 @@
       id: "senses-het-perron",
       title: "Senses – Het Perron Ieper",
       category: "exhibition",
+      hideFromWork: true,
       image: "assets/portfolio/senses-01.webp",
       thumbnail: "assets/portfolio/senses-01-thumb.webp",
       overviewSize: [740, 493],

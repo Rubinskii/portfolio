@@ -201,8 +201,8 @@ img {
 
 .card-link:hover .card-title,
 .card-link:focus-visible .card-title,
-.media-button:hover + .card-caption .card-note,
-.media-button:focus-visible + .card-caption .card-note {
+.media-button:hover + .card-caption .card-title,
+.media-button:focus-visible + .card-caption .card-title {
   text-decoration: underline;
   text-underline-offset: 0.22em;
   text-decoration-thickness: 1px;
@@ -229,10 +229,6 @@ img {
 }
 
 .card-caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.45rem 0.8rem;
   margin-block-start: 0.625rem;
 }
 
@@ -240,17 +236,10 @@ img {
   font-size: var(--small);
 }
 
-.card-meta, .card-note {
+.card-meta {
   color: var(--muted);
   font-size: var(--meta);
-}
-
-.card-meta {
   margin-block-start: 0.125rem;
-}
-
-.card-note {
-  flex-shrink: 0;
 }
 
 .work-heading {
@@ -335,26 +324,16 @@ img {
 }
 
 .work-grid .card-caption {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0.125rem 0.5rem;
   margin-block-start: 0.4rem;
   margin-inline-start: calc(50% * (1 - var(--work-image-scale)));
   overflow-wrap: anywhere;
 }
 
-.work-grid .card-caption > div {
-  display: contents;
-}
-
 .work-grid .card-title {
-  flex-basis: 100%;
   font-size: 0.75rem;
 }
 
-.work-grid .card-meta, .work-grid .card-note {
-  max-width: 100%;
-  margin-block-start: 0;
+.work-grid .card-meta {
   font-size: 0.7rem;
 }
 
@@ -661,11 +640,6 @@ dl.footer-contact {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-  }
-
-  #work-overview:not([data-columns="3"]) .work-grid .card-note {
-    letter-spacing: -0.025em;
-    white-space: nowrap;
   }
 
   .project-heading > * {

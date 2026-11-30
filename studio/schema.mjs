@@ -152,6 +152,9 @@ const project = defineType({
       validation: (rule) => rule.required()}),
     defineField({name: 'hidden', title: 'Verbergen op de site', type: 'boolean', group: 'general',
       description: 'Publiceer deze instelling om het project uit de site te halen. Bij een openbare dataset kan je voor vertrouwelijke projectgegevens ook unpublish gebruiken.'}),
+    defineField({name: 'hideFromWork', title: 'Verbergen in Work', type: 'boolean', group: 'general',
+      description: 'Verbergt het project in het Work-overzicht. De detailpagina blijft bereikbaar via directe links.',
+      hidden: ({document}) => document?.presentation !== 'detail'}),
     defineField({name: 'description', title: 'Korte beschrijving', type: 'text', rows: 3, group: 'general'}),
     defineField({name: 'projectText', title: 'Inleiding op de projectpagina', type: 'text', rows: 5, group: 'general'}),
     defineField({name: 'role', title: 'Rol of discipline', type: 'string', group: 'general'}),
@@ -192,8 +195,7 @@ const category = defineType({
   type: 'document',
   fields: [
     defineField({name: 'title', title: 'Naam', type: 'string', validation: (rule) => rule.required()}),
-    defineField({name: 'photography', title: 'Fotografiecategorie', type: 'boolean', initialValue: false,
-      description: 'Projecten met een detailpagina in deze categorie krijgen het label ‘Series’ in Work.'}),
+    defineField({name: 'photography', type: 'boolean', hidden: true}),
   ],
 })
 

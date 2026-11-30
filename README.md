@@ -39,9 +39,10 @@ Gebruik voor de eerste import je lokale projectmap met `assets/portfolio`. De im
 | --- | --- |
 | Een project aanmaken, aanpassen of verwijderen | **Inhoud → Projecten**. Genereer bij een nieuw project een adres en publiceer. |
 | Een project verbergen | Schakel **Verbergen op de site** in en publiceer. Gebruik **Unpublish** om de gepubliceerde versie terug te trekken. |
+| Een detailproject uit Work halen | Schakel **Verbergen in Work** in en publiceer. De detailpagina blijft bereikbaar via haar adres en via bestaande links. |
 | Projecten, rijen en beelden herschikken | Versleep projecten in de projectlijst. Sleep binnen een project de rijen, items in een rij of galerij-items met hun handgreep. |
 | Een project op de startpagina zetten | **Homepage en contact**. Selecteer een project voor een van de drie bestaande posities. |
-| Categorie en fotografie | Maak een categorie aan onder **Categorieën** en wijs die toe aan een project. Schakel **Fotografiecategorie** in om projecten met een detailpagina in Work het label **Series** te geven. |
+| Het label op Work aanpassen | Maak een label aan onder **Categorieën** en kies het bij **Categorie** op het project. |
 | Detailpagina, galerij of losstaand beeld | Kies bij **Gegevens → Weergave op de site** hoe bezoekers het project openen. In **Omslag** vervang je het overzichtsbeeld of voeg je een losstaande MP4 toe. |
 | Een detailpagina opbouwen | Voeg in **Projectpagina** beeldrijen en tekstblokken toe. Een beeldrij accepteert meerdere afbeeldingen en MP4-video’s. Vervang het openingsbeeld van een geïmporteerd project in de rij **Openingsbeeld**. Schakel **Rij verbergen** uit om een bewaarde rij te tonen. |
 | Raster, uitsnede en tussenruimte instellen | Open bij een beeld **Raster en uitsnede**. Kies groot, middel, klein of eigen rastermaten. Een eigen breedte, hoogte of verhouding, startkolom en uitlijning passen binnen 24 kolommen. Witruimte stel je in per beeld, rij of tekstblok. Bij overlappende kaders schuift het volgende beeld naar een nieuwe rasterrij. |

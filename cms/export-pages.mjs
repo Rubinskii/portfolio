@@ -21,13 +21,15 @@ if (new Set(portfolio.projects.map((project) => project.id)).size !== portfolio.
 
 const stylesheet = await readFile(new URL('styles.css', root), 'utf8')
 const stylesheetVersion = createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)
-const files = new Map([['styles.css', stylesheet]])
+const clientScript = await readFile(new URL('script.js', root), 'utf8')
+const scriptVersion = createHash('sha256').update(clientScript).digest('hex').slice(0, 12)
+const files = new Map([['styles.css', stylesheet], ['script.js', clientScript]])
 const canonicalPaths = {'index.html': './', 'work.html': 'work.html'}
-for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'script.js', 'data/layout.js']) {
+for (const path of ['index.html', 'work.html', 'project.html', 'about.html', 'archive.html', 'data/layout.js']) {
   const source = await readFile(new URL(path, root), 'utf8')
   let content = source
     .replace('href="styles.css"', `href="styles.css?v=${stylesheetVersion}"`)
-    .replace('<script src="script.js" defer>', `<script src="script.js" data-static-portfolio="${publicSiteUrl.href}" defer>`)
+    .replace('<script src="script.js" defer>', `<script src="script.js?v=${scriptVersion}" data-static-portfolio="${publicSiteUrl.href}" defer>`)
     .replace(/<dd data-profile="exhibitions">[^]*?<\/dd>/g, '<dd data-profile="exhibitions" hidden></dd>')
   if (canonicalPaths[path]) {
     const canonicalUrl = new URL(canonicalPaths[path], publicSiteUrl)

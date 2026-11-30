@@ -6,8 +6,8 @@ const query = `{
     _id, siteName, copyright, email, instagram, experience, education, exhibitions, homeLead, homePortrait, homeStudio
   },
   "projects": *[_type == "portfolioProject" && defined(slug.current)] | order(orderRank asc, _id asc) {
-    _id, title, "id": slug.current, year, role, client, description, projectText, presentation, hidden,
-    "category": category->{title, photography}, cover, overviewCover, homeThumbnail, overviewThumbnail,
+    _id, title, "id": slug.current, year, role, client, description, projectText, presentation, hidden, hideFromWork,
+    "categoryLabel": category->title, cover, overviewCover, homeThumbnail, overviewThumbnail,
     importedCoverId, importedOverviewId, overviewSize, legacyPreviewSize, homeStyle, workStyle,
     "coverVideo": coverVideo.asset->url,
     "gallery": gallery[]{_key, kind, image, title, legacySize, "video": video.asset->url},
@@ -104,8 +104,9 @@ function entry(project, isCurrentProject, preview) {
   return {
     id: project.id, title: project.title, year: project.year,
     role: project.role, client: project.client, description: project.description, projectText: project.projectText,
-    categoryLabel: project.category?.title, photography: project.category?.photography === true,
+    categoryLabel: project.categoryLabel,
     detail, galleryMode, video,
+    hideFromWork: detail && project.hideFromWork === true ? true : undefined,
     ...cover, thumbnail: homeThumb || undefined, size: project.legacyPreviewSize || cover.size,
     overviewImage: workThumb.image || workImage.image, overviewSrcset: workThumb.srcset || workImage.srcset,
     overviewSize: (uneditedWork && project.overviewSize) || workImage.size,

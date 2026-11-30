@@ -87,14 +87,15 @@
       </button>`;
   }
 
-  function cardCaption(item, note = "", metadata = item.year) {
+  function categoryLabel(item) {
+    return item.categoryLabel || categoryLabels[item.category];
+  }
+
+  function cardCaption(item, metadata) {
     return `
       <div class="card-caption">
-        <div>
-          <h2 class="card-title"${editAttribute(item, "title")}>${escapeHtml(item.title)}</h2>
-          ${metadata ? `<p class="card-meta">${escapeHtml(metadata)}</p>` : ""}
-        </div>
-        ${note ? `<span class="card-note">${escapeHtml(note)}</span>` : ""}
+        <h2 class="card-title"${editAttribute(item, "title")}>${escapeHtml(item.title)}</h2>
+        ${metadata ? `<p class="card-meta">${escapeHtml(metadata)}</p>` : ""}
       </div>`;
   }
 
@@ -102,7 +103,7 @@
     const grid = document.getElementById("featured-work");
     grid.innerHTML = featured.map((item, index) => {
       const slot = escapeHtml(item.featured);
-      const metadata = [item.role || item.categoryLabel || categoryLabels[item.category], item.year].filter(Boolean).join(" · ");
+      const metadata = [item.role || categoryLabel(item), item.year].filter(Boolean).join(" · ");
       const loading = index === 0 ? "high" : "lazy";
       const style = imageStyle(item.homeStyle, item.focus);
       const source = item.image || item.overviewImage || item.gallery?.[0]?.image;
@@ -113,7 +114,7 @@
       const frameRatio = ratio(item.homeStyle?.ratio);
       const frameStyle = frameRatio ? ` style="--media-ratio: ${frameRatio}"` : "";
       const media = image ? `<div class="card-media"${editAttribute(item, "cover")}>${image}</div>` : "";
-      const caption = cardCaption(item, "", metadata);
+      const caption = cardCaption(item, metadata);
       const card = item.detail ? `<a class="card-link" href="${detailUrl(item)}">${media}${caption}</a>`
         : item.galleryMode ? `<button class="media-button card-media" type="button" data-viewer="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.title)}">${image || escapeHtml(item.title)}</button>${caption}`
         : item.video ? videoMarkup(item, "card-media", style) + caption
@@ -123,9 +124,7 @@
   }
 
   function renderWorkCard(item) {
-    const isSeries = (item.gallery?.length && !item.detail) || (item.detail && (item.photography || item.category === "photography"));
-    const note = isSeries ? "Series" : item.detail && "Project";
-    const caption = cardCaption(item, note);
+    const caption = cardCaption(item, categoryLabel(item));
     const source = item.overviewThumbnail || item.overviewImage || item.thumbnail || item.image || item.gallery?.[0]?.image;
     const style = imageStyle(item.workStyle, item.overviewFocus);
     let content;
@@ -160,15 +159,16 @@
 
   function renderWork() {
     const hasMedia = (item) => item.image || item.overviewImage || item.video || item.gallery?.length;
-    const withMedia = entries.filter(hasMedia);
-    const textEntries = entries.filter((item) => !hasMedia(item));
+    const visible = entries.filter((item) => !item.hideFromWork);
+    const withMedia = visible.filter(hasMedia);
+    const textEntries = visible.filter((item) => !hasMedia(item));
 
     const media = withMedia.length
       ? `<div class="work-grid">${withMedia.map(renderWorkCard).join("")}</div>`
       : "";
     const list = textEntries.length
       ? `<div class="work-list">${textEntries.map((item) => {
-          const caption = cardCaption(item, item.detail ? "Project" : "");
+          const caption = cardCaption(item, categoryLabel(item));
           return `<article id="${escapeHtml(item.id)}">${item.detail
             ? `<a class="card-link" href="${detailUrl(item)}">${caption}</a>`
             : caption}</article>`;
@@ -357,7 +357,7 @@
           items: row.map(({entry, format, alignment}) => ({...entry, frame: {format, alignment}, lead: entry === cover})),
         }))
       : [];
-    const meta = [item.role || item.categoryLabel || categoryLabels[item.category], item.year].filter(Boolean).map(escapeHtml).join(" · ");
+    const meta = [item.role || categoryLabel(item), item.year].filter(Boolean).map(escapeHtml).join(" · ");
     const description = item.projectText || item.description;
     document.title = `${item.title} | ${settings?.siteName || "Ruben Dejonghe"}`;
     if (publicSiteUrl) {

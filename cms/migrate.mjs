@@ -106,7 +106,7 @@ const records = ordered.map((item, index) => ({
   _id: id(item.id), _type: 'portfolioProject',
   orderRank: `0|${((index + 1) * 10000).toString(36).padStart(6, '0')}:`,
   title: item.title, slug: {_type: 'slug', current: item.id}, year: item.year,
-  category: ref(`portfolio.category.${item.category}`), hidden: false,
+  category: ref(`portfolio.category.${item.category}`), hidden: false, hideFromWork: item.hideFromWork,
   presentation: item.detail ? 'detail' : item.category === 'archive' || item.gallery?.length ? 'gallery' : 'single',
   description: item.description, projectText: item.projectText, role: item.role, client: item.client,
   originalType: item.type, tags: item.tags, standfirst: item.standfirst, detailIntro: item.detailIntro, detailNote: item.detailNote,
