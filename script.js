@@ -2,7 +2,9 @@
   const page = document.body.dataset.page;
   const publicSiteUrl = document.currentScript?.dataset.staticPortfolio;
   const staticPortfolio = publicSiteUrl !== undefined;
+  const studioPreview = document.currentScript?.dataset.studioPreview;
   const params = new URLSearchParams(window.location.search);
+  let currentProject = params.get("id");
   const categoryLabels = {
     graphic: "Graphic design",
     photography: "Photography",
@@ -14,7 +16,7 @@
   const featuredSlots = ["lead", "portrait", "studio"];
   const overview = document.getElementById("work-overview");
   const viewer = document.getElementById("image-viewer");
-  const {legacyRows, legacyCover} = window.PORTFOLIO_LAYOUT;
+  const {legacyRows, legacyCover, ratio, unit, framePosition} = window.PORTFOLIO_LAYOUT;
   let entries = [];
   let featured = [];
   let settings;
@@ -53,15 +55,6 @@
     const dimensions = mediaDimensions(size);
     const responsive = srcset ? `srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(sizes)}"` : "";
     return `<img src="${escapeHtml(source)}" alt="${escapeHtml(alt)}" ${dimensions} ${responsive} ${style} ${loadingAttributes} decoding="async">`;
-  }
-
-  function ratio(value) {
-    const parts = typeof value === "string" && value.match(/^([1-9]\d{0,2}):([1-9]\d{0,2})$/);
-    return parts ? Number(parts[1]) / Number(parts[2]) : null;
-  }
-
-  function unit(value, fallback, minimum, maximum) {
-    return Number.isFinite(value) ? Math.max(minimum, Math.min(maximum, Math.round(value))) : fallback;
   }
 
   function imageStyle(config, focus) {
@@ -229,28 +222,6 @@
 
   const columns = 24;
   const defaultRowGap = 2;
-  const formats = { large: [15, 10], medium: [9, 6], small: [6, 4] };
-
-  function framePosition(entry, frame) {
-    const format = Object.hasOwn(formats, frame.format) ? frame.format : "medium";
-    const [longEdge, shortEdge] = formats[format];
-    const portrait = frame.orientation === "portrait" || (frame.orientation !== "landscape" && (
-      entry.portrait ?? (entry.size?.[1] > entry.size?.[0])
-    ));
-    const custom = frame.format === "custom";
-    const width = custom ? unit(frame.width, 9, 1, columns) : portrait ? shortEdge : longEdge;
-    const aspect = ratio(frame.ratio) || (entry.size ? entry.size[0] / entry.size[1] : 1.5);
-    const height = custom ? unit(frame.height, unit(width / aspect, 6, 1, 48), 1, 48) : portrait ? longEdge : shortEdge;
-    const alignedColumn = {
-      left: 1, center: Math.floor((columns - width) / 2) + 1, right: columns - width + 1,
-      "inset-left": 3, "inset-right": columns - width - 1,
-    }[frame.alignment] ?? Math.floor((columns - width) / 2) + 1;
-    return {
-      format: custom ? "custom" : format, width, height,
-      column: unit(frame.column, unit(alignedColumn, 1, 1, columns - width + 1), 1, columns - width + 1),
-      top: unit(frame.top, 0, 0, 24),
-    };
-  }
 
   function mediaGrid(item, rows) {
     let gridRow = 1;
@@ -277,7 +248,8 @@
         const classes = `project-frame project-frame--${format}${isCover ? " project-lead" : ""}${entry.full || frame.fit === "framed" ? " project-frame--full" : ""}`;
         const style = imageStyle(frame, entry.focus);
         const sizes = `${Math.ceil(width / columns * 100)}vw`;
-        return `<figure class="${classes}" style="grid-area: ${gridRow + top} / ${column} / span ${height} / span ${width}"${editAttribute(item, entry.editPath)}>
+        const path = studioPreview && entry.editPath ? ` data-studio-path="${escapeHtml(entry.editPath)}"` : "";
+        return `<figure class="${classes}" style="grid-area: ${gridRow + top} / ${column} / span ${height} / span ${width}"${editAttribute(item, entry.editPath)}${path}>
           ${entry.video ? videoMarkup(entry, "project-video", style)
             : imageMarkup(entry.image, entry.alt || item.title, isCover ? "high" : "lazy", entry.size, entry.srcset, sizes, style)}
         </figure>`;
@@ -336,7 +308,7 @@
   function renderProject() {
     document.getElementById("next-project").hidden = true;
     const target = document.getElementById("project-page");
-    const item = entries.find((project) => project.id === params.get("id"));
+    const item = entries.find((project) => project.id === currentProject);
 
     if (!item) {
       document.title = "Project unavailable | Ruben Dejonghe";
@@ -605,6 +577,49 @@
       const target = document.getElementById(window.location.hash.slice(1));
       if (target) window.requestAnimationFrame(() => target.scrollIntoView());
     }
+  }
+
+  if (studioPreview) {
+    // The Studio connects to this isolated frame only after matching the ready message.
+    window.addEventListener("message", function connect(event) {
+      if (event.source !== window.parent || event.data?.connect !== studioPreview || !event.ports[0]) return;
+      window.removeEventListener("message", connect);
+      const port = event.ports[0];
+      if (overview) setupWorkDensity();
+
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href]");
+        if (!link) return;
+        event.preventDefault();
+        const href = link.getAttribute("href");
+        if (href.startsWith("#")) document.getElementById(href.slice(1))?.scrollIntoView();
+      }, true);
+      viewer?.querySelector("form button").addEventListener("click", (event) => {
+        event.preventDefault();
+        viewer.close();
+      });
+
+      let lastFocus;
+      port.onmessage = ({data: {content, slug, openGallery, focusKey}}) => {
+        const scroll = window.scrollY;
+        viewer?.close();
+        currentProject = slug;
+        useContent(content);
+        render();
+        window.scrollTo({top: scroll, behavior: "instant"});
+        if (focusKey && lastFocus !== focusKey) {
+          const key = `[_key==${JSON.stringify(focusKey)}]`;
+          const figure = [...document.querySelectorAll("[data-studio-path]")]
+            .find((element) => element.dataset.studioPath.includes(key));
+          figure?.scrollIntoView({block: "center", behavior: "instant"});
+        }
+        lastFocus = focusKey;
+        if (openGallery) document.getElementById(slug)?.querySelector("[data-viewer]")?.click();
+        port.postMessage({rendered: true});
+      };
+    });
+    window.parent.postMessage({ready: studioPreview}, "*");
+    return;
   }
 
   start().catch(() => {

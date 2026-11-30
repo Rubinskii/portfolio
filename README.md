@@ -37,16 +37,12 @@ Gebruik voor de eerste import je lokale projectmap met `assets/portfolio`. De im
 
 | Wat wil je wijzigen? | Waar doe je dat? |
 | --- | --- |
-| Een project aanmaken, aanpassen of verwijderen | **Inhoud → Projecten**. Genereer bij een nieuw project een adres en publiceer. |
-| Een project verbergen | Schakel **Verbergen op de site** in en publiceer. Gebruik **Unpublish** om de gepubliceerde versie terug te trekken. |
-| Een detailproject uit Work halen | Schakel **Verbergen in Work** in en publiceer. De detailpagina blijft bereikbaar via haar adres en via bestaande links. |
-| Projecten, rijen en beelden herschikken | Versleep projecten in de projectlijst. Sleep binnen een project de rijen, items in een rij of galerij-items met hun handgreep. |
-| Een project op de startpagina zetten | **Homepage en contact**. Selecteer een project voor een van de drie bestaande posities. |
-| Het label op Work aanpassen | Maak een label aan onder **Categorieën** en kies het bij **Categorie** op het project. |
-| Detailpagina, galerij of losstaand beeld | Kies bij **Gegevens → Weergave op de site** hoe bezoekers het project openen. In **Omslag** vervang je het overzichtsbeeld of voeg je een losstaande MP4 toe. |
-| Een detailpagina opbouwen | Voeg in **Projectpagina** beeldrijen en tekstblokken toe. Een beeldrij accepteert meerdere afbeeldingen en MP4-video’s. Vervang het openingsbeeld van een geïmporteerd project in de rij **Openingsbeeld**. Schakel **Rij verbergen** uit om een bewaarde rij te tonen. |
-| Raster, uitsnede en tussenruimte instellen | Open bij een beeld **Raster en uitsnede**. Kies groot, middel, klein of eigen rastermaten. Een eigen breedte, hoogte of verhouding, startkolom en uitlijning passen binnen 24 kolommen. Witruimte stel je in per beeld, rij of tekstblok. Bij overlappende kaders schuift het volgende beeld naar een nieuwe rasterrij. |
-| Een concept bekijken | Open **Live voorbeeld** in Studio. Klik in de preview op een ondersteund beeld of tekstveld om naar het bijbehorende veld in Studio te springen. Open je [publieke weergave](http://localhost:8000/api/preview/disable) via deze link om conceptmodus op dat adres af te sluiten. |
+| Een project aanmaken | **Inhoud → Projecten → Nieuw project**. Vul titel en categorie in en bouw de pagina op onder **Visueel**. |
+| Beelden of video’s toevoegen | Kies meerdere bestanden tegelijk of sleep ze naar de compositie. Klik op een thumbnail om het bestand te vervangen of uit het project te verwijderen. |
+| Een compositie aanpassen | Versleep beelden en rijen. Sleep een beeld naar een andere rij en kies **Zet naast elkaar**. Klik op een beeld voor de grootte en positie. Open **Witruimte en zichtbaarheid** om de ruimte rond een rij te wijzigen. |
+| De volgorde in Work aanpassen | Open **Homepage, Work en contact → Work** en versleep de projectkaarten. Publiceer het document **Homepage en contact** als de volgorde klopt. |
+| Een concept bekijken | Kies **Project**, **Home** of **Work** in de preview naast de editor. Wissel daar tussen **Desktop** en **Mobiel**. |
+| Bestaande instellingen aanpassen | Open **Gegevens** voor onder meer de beelduitsnede, de URL, het jaar, de zichtbaarheid en de contactgegevens. |
 
 Voor video gebruikt de site dezelfde stille autoplay en lusweergave. Upload webklare MP4’s, bij voorkeur H.264 met een posterbeeld. Sanity levert afbeeldingen in verschillende breedtes vanaf zijn CDN met automatische formaatkeuze. Beelden onderaan laden wanneer ze in de buurt van het scherm komen. Datasetbestanden zijn via hun directe CDN-link bereikbaar, ook bij een private dataset. [Sanity beeld- en bestandsopslag](https://www.sanity.io/docs/content-lake/assets)
 
@@ -56,7 +52,7 @@ GitHub Actions publiceert de [portfolio](https://rubendejonghe.be/) vanuit `main
 
 De workflow leest de project-ID en dataset uit het afgeschermde Actions-environment `sanity-pages-build`. Alleen de buildstap ontvangt daar de Viewer-token als secret. `npm run build:pages` maakt lokaal dezelfde export in `.generated/pages`.
 
-Beheer de portfolio online in [Sanity Studio](https://erde-portfoliobeheer.sanity.studio/). Voor een live voorbeeld met concepten start je lokaal `npm start` en open je [de lokale Studio](http://localhost:8000/studio/). De online Studio gebruikt `SANITY_STUDIO_PUBLIC_URL=https://rubendejonghe.be/` om projecten op de publieke site te openen.
+Beheer de portfolio online in [Sanity Studio](https://erde-portfoliobeheer.sanity.studio/). De tab **Visueel** rendert het concept met dezelfde templates, CSS en JavaScript als op de publieke site. Studio haalt concepten op via je ingelogde Sanity-sessie en geeft de preview uitsluitend de weergavegegevens door. Het voorbeeld draait in een geïsoleerd iframe met toegang tot de Sanity-media. Een lokale preview met klikbare velden blijft beschikbaar via **Live voorbeeld** als je Studio lokaal draait met `npm start`.
 
 Gebruik concepten voor vertrouwelijke projectinformatie. Een verborgen project of rij verdwijnt van de site na de volgende publicatie. Datasetbestanden blijven via hun CDN-adres bereikbaar. Gebruik afgeschermde opslag voor vertrouwelijke media. [Sanity beeld- en bestandsopslag](https://www.sanity.io/docs/content-lake/assets)
 

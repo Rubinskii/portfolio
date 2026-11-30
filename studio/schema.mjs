@@ -211,6 +211,7 @@ const settings = defineType({
     {...reference('homeLead', 'Startpagina · groot links', 'portfolioProject', true)},
     {...reference('homePortrait', 'Startpagina · staand rechts', 'portfolioProject', true)},
     {...reference('homeStudio', 'Startpagina · onderaan', 'portfolioProject', true)},
+    {...strings('workOrder', 'Volgorde in Work'), hidden: true},
     strings('experience', 'Experience'),
     strings('education', 'Education'),
     defineField({name: 'exhibitions', title: 'Exhibitions', type: 'array', of: [{

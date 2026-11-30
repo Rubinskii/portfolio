@@ -1,7 +1,8 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {presentationTool, defineLocations} from 'sanity/presentation'
-import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
+import {VisualHomeView, VisualProjectView} from './studio/project-editor.jsx'
+import {projectList} from './studio/project-list.jsx'
 import {schemaTypes} from './studio/schema.mjs'
 
 const siteUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:8000'
@@ -32,11 +33,21 @@ export default defineConfig({
   plugins: [
     structureTool({
       title: 'Inhoud',
-      structure: (S, context) => S.list().title('Portfolio').items([
-        orderableDocumentListDeskItem({type: 'portfolioProject', title: 'Projecten · versleep voor volgorde', S, context}),
+      defaultDocumentNode: (S, {schemaType}) => {
+        if (schemaType === 'portfolioProject' || schemaType === 'portfolioSettings') {
+          const VisualView = schemaType === 'portfolioProject' ? VisualProjectView : VisualHomeView
+          return S.document().views([
+            S.view.component(VisualView).id('visual').title('Visueel'),
+            S.view.form().title('Gegevens'),
+          ])
+        }
+        return S.document()
+      },
+      structure: (S) => S.list().title('Portfolio').items([
+        projectList(S),
         S.documentTypeListItem('portfolioCategory').title('Categorieën'),
-        S.listItem().title('Homepage en contact').child(
-          S.document().schemaType('portfolioSettings').documentId('portfolio.settings'),
+        S.listItem().id('homepage-en-contact').title('Homepage, Work en contact').child(
+          S.defaultDocument({schemaType: 'portfolioSettings', documentId: 'portfolio.settings'}).documentId('portfolio.settings'),
         ),
       ]),
     }),
