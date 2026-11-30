@@ -7,6 +7,8 @@ import project from '../project.html?raw'
 import styles from '../styles.css?raw'
 import layout from '../data/layout.js?raw'
 import script from '../script.js?raw'
+import previewDrag from './preview-drag.js?raw'
+import previewDragStyles from './preview-drag.css?raw'
 
 const templates = {home, work, project}
 const clientOptions = {apiVersion: '2025-06-30'}
@@ -48,14 +50,17 @@ function frameDocument(page, nonce) {
     'img-src https://cdn.sanity.io', 'media-src https://cdn.sanity.io',
     "base-uri 'none'", "form-action 'none'",
   ].join('; ')
+  const dragStyles = page === 'project' ? previewDragStyles : ''
+  const dragScript = page === 'project' ? `<script>${previewDrag}</script>` : ''
   return templates[page]
     .replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="referrer" content="no-referrer">`)
-    .replace(/<link rel="stylesheet" href="styles\.css">/, () => `<style>${styles}</style>`)
+    .replace(/<link rel="stylesheet" href="styles\.css">/, () => `<style>${styles}
+${dragStyles}</style>`)
     .replace(/<script src="[^"]+" defer><\/script>/g, '')
-    .replace('</body>', () => `<script>${layout}</script><script data-studio-preview="${nonce}">${script}</script></body>`)
+    .replace('</body>', () => `<script>${layout}</script>${dragScript}<script data-studio-preview="${nonce}">${script}</script></body>`)
 }
 
-function PreviewFrame({page, payload, device}) {
+function PreviewFrame({page, payload, device, onMediaEdit}) {
   const [nonce] = useState(() => crypto.randomUUID())
   const [rendered, setRendered] = useState(false)
   const [width, setWidth] = useState(0)
@@ -63,6 +68,8 @@ function PreviewFrame({page, payload, device}) {
   const frame = useRef(null)
   const port = useRef(null)
   const latest = useRef(payload)
+  const editHandler = useRef(onMediaEdit)
+  useLayoutEffect(() => { editHandler.current = onMediaEdit }, [onMediaEdit])
   const doc = useMemo(() => frameDocument(page, nonce), [page, nonce])
 
   useLayoutEffect(() => {
@@ -79,6 +86,7 @@ function PreviewFrame({page, payload, device}) {
       port.current = channel.port1
       channel.port1.onmessage = ({data}) => {
         if (data?.rendered === true) setRendered(true)
+        if (data?.mediaEdit) editHandler.current?.(data.mediaEdit)
       }
       target.postMessage({connect: nonce}, '*', [channel.port2])
       if (latest.current) channel.port1.postMessage(latest.current)
@@ -131,16 +139,21 @@ export function usePreviewData(client) {
   return {data, error, retry: () => setReload((count) => count + 1)}
 }
 
-export function PortfolioPreview({client, source, document, documentId, focusKey, settingsPage, setSettingsPage}) {
+export function PortfolioPreview({
+  client, source, document, documentId, focusKey, scrollToFocus, onMediaEdit, settingsPage, setSettingsPage,
+}) {
   const [projectPage, setProjectPage] = useState('project')
   const settings = Boolean(settingsPage)
   const selection = settingsPage || projectPage
   const setSelection = setSettingsPage || setProjectPage
   const [device, setDevice] = useState('desktop')
+  const [dragEnabled, setDragEnabled] = useState(true)
   const render = useMemo(() => previewRenderer(client), [client])
   const isDetail = (document.presentation || 'detail') === 'detail'
   const page = selection === 'project' && !isDetail ? 'work' : selection
   const openGallery = selection === 'project' && document.presentation === 'gallery'
+  const canDrag = page === 'project' && Boolean(onMediaEdit)
+  const editMedia = canDrag && dragEnabled
 
   const payload = useMemo(() => {
     if (!source.data) return null
@@ -153,9 +166,9 @@ export function PortfolioPreview({client, source, document, documentId, focusKey
     return {
       content: render.publicPortfolio({...source.data, projects}, selection === 'project', current.id),
       slug: current.id,
-      openGallery, focusKey: selection === 'project' ? focusKey : null,
+      openGallery, focusKey: selection === 'project' ? focusKey : null, scrollToFocus, editMedia,
     }
-  }, [client, source.data, render, document, documentId, selection, openGallery, focusKey, settings])
+  }, [client, source.data, render, document, documentId, selection, openGallery, focusKey, scrollToFocus, editMedia, settings])
 
   return <section className="visual-preview" aria-label="Live voorbeeld">
     <header className="visual-preview-toolbar">
@@ -169,8 +182,13 @@ export function PortfolioPreview({client, source, document, documentId, focusKey
         <button aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Mobiel</button>
       </div>
     </header>
+    {canDrag && <div className="visual-preview-tools">
+      <button className="visual-button" type="button" aria-pressed={editMedia}
+        onClick={() => setDragEnabled((value) => !value)}>Verslepen</button>
+      {editMedia && <span>Sleep een beeld of trek aan de hoek.</span>}
+    </div>}
     {source.error ? <div className="visual-preview-error" role="alert">
       Het voorbeeld kon niet worden geladen. <button onClick={source.retry}>Opnieuw proberen</button>
-    </div> : <PreviewFrame key={page} page={page} payload={payload} device={device}/>}
+    </div> : <PreviewFrame key={page} page={page} payload={payload} device={device} onMediaEdit={editMedia ? onMediaEdit : undefined}/>}
   </section>
 }

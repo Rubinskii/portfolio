@@ -6,7 +6,7 @@ import {orderProjects} from '../cms/portfolio-data.mjs'
 import '../data/layout.js'
 import './visual-editor.css'
 
-const {framePosition} = window.PORTFOLIO_LAYOUT
+const {framePosition, unit} = window.PORTFOLIO_LAYOUT
 const key = () => crypto.randomUUID()
 const keyed = (_key) => ({_key})
 const rowPath = (row) => ['layout', keyed(row._key)]
@@ -20,6 +20,19 @@ const movePatches = (source, target, list, items) => {
   ]
 }
 const makeRow = (items) => ({_type: 'portfolioRow', _key: key(), items})
+
+function findPreviewMedia(rows, path) {
+  if (typeof path !== 'string') return undefined
+  for (const row of rows) {
+    if (row.hidden || row._type !== 'portfolioRow') continue
+    const base = `layout[_key==${JSON.stringify(row._key)}].items`
+    const item = row.items?.find((media) => {
+      const field = media.kind === 'video' ? 'video' : 'image'
+      return path === `${base}[_key==${JSON.stringify(media._key)}].${field}`
+    })
+    if (item) return {row, item}
+  }
+}
 
 function Upload({children, accept, multiple = false, onFiles, className = ''}) {
   const input = useRef(null)
@@ -218,6 +231,47 @@ function ProjectEditor({project, documentId}) {
     }))
   }
 
+  function editPreviewMedia({type, path, targetPath, column, top, width, height}) {
+    if (!editing) return
+    const source = findPreviewMedia(rows, path)
+    if (!source) return
+    const {row, item} = source
+    const size = (item.kind === 'video' && item.legacySize) || imageInfo(item.image, [480]).size
+    const position = framePosition({size}, item.frame || {})
+    const mediaPath = [...rowPath(row), 'items', keyed(item._key)]
+    setSelected({id: item._key, fromPreview: true})
+
+    if (type === 'resize') {
+      setFrame([...mediaPath, 'frame'], {
+        format: 'custom',
+        column: position.column,
+        width: unit(width, position.width, 1, 25 - position.column),
+        height: unit(height, position.height, 1, 48),
+      })
+      return
+    }
+    if (type !== 'move') return
+    const placement = {
+      column: unit(column, position.column, 1, 25 - position.width),
+      top: unit(top, position.top, 0, 24),
+    }
+    if (!targetPath) {
+      setFrame([...mediaPath, 'frame'], placement)
+      return
+    }
+    const target = findPreviewMedia(rows, targetPath)
+    if (!target || target.row === row) return
+    if (target.row.items.length >= 6) {
+      setFeedback('Deze rij is vol. Sleep naar een andere rij.')
+      return
+    }
+    const updated = {...item, frame: {_type: 'portfolioFrame', ...item.frame, ...placement}}
+    change([
+      unset(row.items.length === 1 ? rowPath(row) : mediaPath),
+      ...append([updated], [...rowPath(target.row), 'items']),
+    ])
+  }
+
   function mediaTile(item, items, list, row) {
     const id = item._key
     const index = items.indexOf(item)
@@ -228,13 +282,13 @@ function ProjectEditor({project, documentId}) {
     const frame = item.frame || {}
     const size = (isVideo && item.legacySize) || imageInfo(item.image, [480]).size
     const position = framePosition({size}, frame)
-    const isSelected = selected === id
+    const isSelected = selected?.id === id
     return <div key={id} className="visual-tile" data-selected={isSelected}
       onDragOver={(event) => allowDrop(event, [type])} onDrop={(event) => drop(event, target)}>
       <button className="visual-image" type="button" aria-pressed={isSelected}
         aria-label={`Bewerk ${isVideo ? 'video' : 'beeld'} ${index + 1}`}
         draggable={editing} onDragStart={(event) => startDrag(event, target)} onDragEnd={() => { dragging.current = null }}
-        onClick={() => setSelected(isSelected ? null : id)}>
+        onClick={() => setSelected(isSelected ? null : {id})}>
         <Thumbnail src={thumbnail(item.image)} video={fileUrl(client, item.video)}/>
         {isVideo && <span className="visual-video-badge">Video</span>}
       </button>
@@ -401,7 +455,8 @@ function ProjectEditor({project, documentId}) {
         </section>}
       </fieldset>
     </div>
-    <PortfolioPreview client={client} source={source} document={project} documentId={documentId} focusKey={selected}/>
+    <PortfolioPreview client={client} source={source} document={project} documentId={documentId}
+      focusKey={selected?.id} scrollToFocus={!selected?.fromPreview} onMediaEdit={editing ? editPreviewMedia : undefined}/>
   </div>
 }
 

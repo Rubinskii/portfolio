@@ -93,7 +93,9 @@
 .visual-feedback { margin: 0 0 14px; padding: 8px; border-radius: 5px; background: color-mix(in srgb, currentColor 6%, transparent); }
 .visual-preview { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--card-border-color, #ddd); }
 .visual-preview-toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px; }
-.visual-controls button[aria-pressed="true"] { background: var(--card-fg-color, #222); color: var(--card-bg-color, #fff); border-color: transparent; }
+.visual-preview-tools { display: flex; align-items: center; gap: 8px; padding: 0 10px 8px; }
+.visual-preview-tools > span { color: var(--card-muted-fg-color, #606060); }
+.visual-controls button[aria-pressed="true"], .visual-preview-tools button[aria-pressed="true"] { background: var(--card-fg-color, #222); color: var(--card-bg-color, #fff); border-color: transparent; }
 .visual-preview-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e7e6e3; display: flex; justify-content: center; }
 .visual-preview-device { position: relative; height: 100%; overflow: hidden; background: #fff; }
 .visual-preview-device iframe {

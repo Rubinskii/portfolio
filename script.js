@@ -248,7 +248,9 @@
         const classes = `project-frame project-frame--${format}${isCover ? " project-lead" : ""}${entry.full || frame.fit === "framed" ? " project-frame--full" : ""}`;
         const style = imageStyle(frame, entry.focus);
         const sizes = `${Math.ceil(width / columns * 100)}vw`;
-        const path = studioPreview && entry.editPath ? ` data-studio-path="${escapeHtml(entry.editPath)}"` : "";
+        const path = studioPreview && entry.editPath
+          ? ` data-studio-path="${escapeHtml(entry.editPath)}"${entry.editPath.startsWith("layout[") ? ` data-studio-top="${top}"` : ""}`
+          : "";
         return `<figure class="${classes}" style="grid-area: ${gridRow + top} / ${column} / span ${height} / span ${width}"${editAttribute(item, entry.editPath)}${path}>
           ${entry.video ? videoMarkup(entry, "project-video", style)
             : imageMarkup(entry.image, entry.alt || item.title, isCover ? "high" : "lazy", entry.size, entry.srcset, sizes, style)}
@@ -585,6 +587,7 @@
       if (event.source !== window.parent || event.data?.connect !== studioPreview || !event.ports[0]) return;
       window.removeEventListener("message", connect);
       const port = event.ports[0];
+      const mediaControls = window.setupPortfolioPreviewDrag?.(port);
       if (overview) setupWorkDensity();
 
       document.addEventListener("click", (event) => {
@@ -600,20 +603,22 @@
       });
 
       let lastFocus;
-      port.onmessage = ({data: {content, slug, openGallery, focusKey}}) => {
+      port.onmessage = ({data: {content, slug, openGallery, focusKey, scrollToFocus, editMedia}}) => {
+        mediaControls?.cancel();
         const scroll = window.scrollY;
         viewer?.close();
         currentProject = slug;
         useContent(content);
         render();
         window.scrollTo({top: scroll, behavior: "instant"});
-        if (focusKey && lastFocus !== focusKey) {
+        if (scrollToFocus && focusKey && lastFocus !== focusKey) {
           const key = `[_key==${JSON.stringify(focusKey)}]`;
           const figure = [...document.querySelectorAll("[data-studio-path]")]
             .find((element) => element.dataset.studioPath.includes(key));
           figure?.scrollIntoView({block: "center", behavior: "instant"});
         }
         lastFocus = focusKey;
+        mediaControls?.refresh(editMedia, focusKey);
         if (openGallery) document.getElementById(slug)?.querySelector("[data-viewer]")?.click();
         port.postMessage({rendered: true});
       };

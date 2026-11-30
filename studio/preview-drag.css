@@ -1,0 +1,69 @@
+.studio-preview-editable {
+  position: relative;
+  user-select: none;
+  cursor: grab;
+}
+
+.studio-preview-editable img {
+  -webkit-user-drag: none;
+}
+
+.studio-preview-editable:is(:hover, :focus-within, .studio-preview-selected, .studio-preview-drop) {
+  outline: 2px solid #2966cf;
+  outline-offset: -2px;
+}
+
+.studio-preview-editable .studio-preview-move,
+.studio-preview-editable .studio-preview-resize {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #fff;
+  background: #245dbd;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  opacity: 0;
+  touch-action: none;
+}
+
+.studio-preview-editable:is(:hover, :focus-within, .studio-preview-selected) > button {
+  opacity: 1;
+}
+
+.studio-preview-move {
+  inset: 3px auto auto 3px;
+  cursor: grab;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.studio-preview-resize {
+  inset: auto 3px 3px auto;
+  cursor: nwse-resize;
+}
+
+.studio-preview-resize::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+}
+
+.studio-preview-editable.studio-preview-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  opacity: .8;
+  outline: 2px solid #2966cf;
+}
+
+@media (hover: none) {
+  .studio-preview-editable > .studio-preview-move,
+  .studio-preview-editable > .studio-preview-resize {
+    opacity: 1;
+  }
+}

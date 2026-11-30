@@ -39,7 +39,7 @@ Gebruik voor de eerste import je lokale projectmap met `assets/portfolio`. De im
 | --- | --- |
 | Een project aanmaken | **Inhoud → Projecten → Nieuw project**. Vul titel en categorie in en bouw de pagina op onder **Visueel**. |
 | Beelden of video’s toevoegen | Kies meerdere bestanden tegelijk of sleep ze naar de compositie. Klik op een thumbnail om het bestand te vervangen of uit het project te verwijderen. |
-| Een compositie aanpassen | Versleep beelden en rijen. Sleep een beeld naar een andere rij en kies **Zet naast elkaar**. Klik op een beeld voor de grootte en positie. Open **Witruimte en zichtbaarheid** om de ruimte rond een rij te wijzigen. |
+| Een compositie aanpassen | Sleep een beeld rechtstreeks in het projectvoorbeeld en gebruik de hoekgreep om het groter of kleiner te maken. Met **Verslepen** zet je de handgrepen aan of uit. In de editor kun je ook rijen verslepen, beelden naast elkaar zetten en hun positie verfijnen. Open **Witruimte en zichtbaarheid** om de ruimte rond een rij te wijzigen. |
 | De volgorde in Work aanpassen | Open **Homepage, Work en contact → Work** en versleep de projectkaarten. Publiceer het document **Homepage en contact** als de volgorde klopt. |
 | Een concept bekijken | Kies **Project**, **Home** of **Work** in de preview naast de editor. Wissel daar tussen **Desktop** en **Mobiel**. |
 | Bestaande instellingen aanpassen | Open **Gegevens** voor onder meer de beelduitsnede, de URL, het jaar, de zichtbaarheid en de contactgegevens. |
