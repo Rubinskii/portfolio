@@ -49,6 +49,24 @@ for (const project of portfolio.projects) {
 files.set('content/portfolio.json', JSON.stringify(portfolio))
 files.set('photography.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=work.html"><title>Work | Ruben Dejonghe</title><a href="work.html">View the work overview</a></html>\n')
 
+const featuredIds = new Set(portfolio.homeSlots.map(({id}) => id))
+const exhibitionIds = new Set(portfolio.settings.exhibitions.map(({id}) => id))
+const projectPaths = portfolio.projects
+  .filter(({id, detail, hideFromWork}) => detail && (!hideFromWork || featuredIds.has(id) || exhibitionIds.has(id)))
+  .map(({id}) => `project.html?id=${encodeURIComponent(id)}`)
+const sitemapItems = [...Object.values(canonicalPaths), ...projectPaths].map((path) => {
+  const url = new URL(path, publicSiteUrl).href.replaceAll('&', '&amp;')
+  return `  <url><loc>${url}</loc></url>`
+})
+files.set('sitemap.xml', [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapItems,
+  '</urlset>',
+  '',
+].join('\n'))
+files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', publicSiteUrl).href}\n`)
+
 const confidential = [token, process.env.SANITY_IMPORT_TOKEN?.trim()].filter(Boolean)
 if ([...files.values()].some((file) => confidential.some((secret) => file.includes(secret)))) {
   throw new Error('A credential was found in the public output')
