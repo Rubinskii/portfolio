@@ -267,6 +267,7 @@
 
   function customLayoutMarkup(item) {
     const sections = [];
+    const bookletPages = [];
     let rows = [];
     function flushRows() {
       if (rows.length) sections.push(mediaGrid(item, rows));
@@ -275,7 +276,13 @@
 
     for (const block of item.layout) {
       if (block.type === "row") {
-        rows.push(block);
+        // These Sanity rows contain the booklet cover and its scanned spreads.
+        if (item.id === "la-logique-du-flou" && !studioPreview &&
+            block.items[0]?.editPath?.startsWith('layout[_key=="selection-paris-booklet-')) {
+          bookletPages.push(...block.items);
+        } else {
+          rows.push(block);
+        }
         continue;
       }
       flushRows();
@@ -291,7 +298,56 @@
       </div>`);
     }
     flushRows();
+    if (bookletPages.length) sections.push(bookletMarkup(item, bookletPages));
     return sections.join("");
+  }
+
+  function bookletMarkup(item, pages) {
+    return `<section class="project-booklet" aria-label="${escapeHtml(item.title)} booklet">
+      <div class="booklet-pages">
+        ${pages.map((entry, index) => {
+          const portrait = entry.size?.[0] < entry.size?.[1];
+          const sizes = portrait ? "(max-width: 610px) 45vw, 28rem" : "(max-width: 610px) 90vw, 56rem";
+          const alt = entry.alt || entry.title || `Booklet image ${index + 1}`;
+          return `<figure${index ? " hidden" : ""}${editAttribute(item, entry.editPath)}>
+            ${entry.video ? videoMarkup(entry, "project-video") : imageMarkup(entry.image, alt, "lazy", entry.size, entry.srcset, sizes)}
+          </figure>`;
+        }).join("")}
+      </div>
+      ${pages.length > 1 ? `<div class="booklet-controls">
+        <button type="button" aria-label="Previous page" aria-disabled="true"><span aria-hidden="true">←</span></button>
+        <span class="booklet-position" role="status" aria-atomic="true">1 / ${pages.length}</span>
+        <button type="button" aria-label="Next page"><span aria-hidden="true">→</span></button>
+      </div>` : ""}
+    </section>`;
+  }
+
+  function setupBooklet(booklet) {
+    const pages = [...booklet.querySelectorAll(".booklet-pages > figure")];
+    const [previous, next] = booklet.querySelectorAll(".booklet-controls button");
+    if (!next) return;
+    const position = booklet.querySelector(".booklet-position");
+    let index = 0;
+
+    function turnPage(direction) {
+      const target = index + direction;
+      if (target < 0 || target >= pages.length) return;
+      pages[index].hidden = true;
+      pages[target].hidden = false;
+      index = target;
+      previous.setAttribute("aria-disabled", String(index === 0));
+      next.setAttribute("aria-disabled", String(index === pages.length - 1));
+      position.textContent = `${index + 1} / ${pages.length}`;
+    }
+
+    previous.addEventListener("click", () => turnPage(-1));
+    next.addEventListener("click", () => turnPage(1));
+    booklet.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      turnPage(event.key === "ArrowLeft" ? -1 : 1);
+    });
   }
 
   function renderNextProject(project) {
@@ -352,6 +408,8 @@
       </div>
       ${item.layout ? customLayoutMarkup(item) : legacy.length ? mediaGrid(item, legacy) : ""}`;
 
+    const booklet = target.querySelector(".project-booklet");
+    if (booklet) setupBooklet(booklet);
     renderNextProject(item);
   }
 
