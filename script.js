@@ -276,9 +276,10 @@
 
     for (const block of item.layout) {
       if (block.type === "row") {
-        // These Sanity rows contain the booklet cover and its scanned spreads.
-        if (item.id === "la-logique-du-flou" && !studioPreview &&
-            block.items[0]?.editPath?.startsWith('layout[_key=="selection-paris-booklet-')) {
+        // The original La Logique du Flou booklet predates the row setting.
+        const legacyBooklet = item.id === "la-logique-du-flou" &&
+          block.items[0]?.editPath?.startsWith('layout[_key=="selection-paris-booklet-');
+        if (!studioPreview && (block.booklet || legacyBooklet)) {
           bookletPages.push(...block.items);
         } else {
           rows.push(block);
