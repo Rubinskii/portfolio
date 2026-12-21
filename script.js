@@ -306,10 +306,13 @@
     return `<section class="project-booklet" aria-label="${escapeHtml(item.title)} booklet">
       <div class="booklet-pages">
         ${pages.map((entry, index) => {
-          const portrait = entry.size?.[0] < entry.size?.[1];
-          const sizes = portrait ? "(max-width: 610px) 45vw, 28rem" : "(max-width: 610px) 90vw, 56rem";
+          const [width, height] = entry.size || [];
+          const spread = !entry.video && width > height && height > 0
+            ? ` class="booklet-spread" style="--spread-ratio: ${width / height}"`
+            : "";
+          const sizes = width < height ? "(max-width: 610px) 45vw, 28rem" : "(max-width: 610px) 90vw, 56rem";
           const alt = entry.alt || entry.title || `Booklet image ${index + 1}`;
-          return `<figure${index ? " hidden" : ""}${editAttribute(item, entry.editPath)}>
+          return `<figure${spread}${index ? " hidden" : ""}${editAttribute(item, entry.editPath)}>
             ${entry.video ? videoMarkup(entry, "project-video") : imageMarkup(entry.image, alt, "lazy", entry.size, entry.srcset, sizes)}
           </figure>`;
         }).join("")}

@@ -451,7 +451,8 @@ img {
 }
 
 .booklet-pages {
-  aspect-ratio: 1.43;
+  --booklet-ratio: 1.43;
+  aspect-ratio: var(--booklet-ratio);
 }
 
 .booklet-pages figure,
@@ -463,6 +464,24 @@ img {
 .booklet-pages img {
   object-fit: contain;
   filter: drop-shadow(0 0.125rem 0.375rem rgb(32 32 30 / 16%));
+}
+
+.booklet-spread {
+  position: relative;
+}
+
+.booklet-spread::after {
+  content: "";
+  position: absolute;
+  /* Match the image edges when object-fit leaves space above and below it. */
+  inset-block: max(0px, calc((100% - 100% * var(--booklet-ratio) / var(--spread-ratio)) / 2));
+  left: 50%;
+  width: clamp(0.5rem, 1.5vw, 1rem);
+  transform: translateX(-50%);
+  background:
+    linear-gradient(90deg, transparent, rgb(32 32 30 / 12%), transparent),
+    linear-gradient(rgb(32 32 30 / 16%), rgb(32 32 30 / 16%)) center / 1px 100% no-repeat;
+  pointer-events: none;
 }
 
 .booklet-controls {
