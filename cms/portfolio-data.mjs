@@ -11,7 +11,7 @@ const query = `{
     "coverVideo": coverVideo.asset->url,
     "gallery": gallery[]{_key, kind, image, title, legacySize, "video": video.asset->url},
     "layout": layout[]{
-      _type, _key, hidden, booklet, heading, text, width, column, spaceBefore, spaceAfter,
+      _type, _key, hidden, booklet, bookletCaption, heading, text, width, column, spaceBefore, spaceAfter,
       "items": items[]{_key, kind, image, title, frame, legacySize, "video": video.asset->url}
     }
   }
@@ -79,7 +79,8 @@ export function portfolioRenderer(projectId, dataset) {
       }
       const items = (row.items || []).map((entry) => projectMedia(entry, `${editPath}.items`)).filter(Boolean)
       const booklet = row.booklet === true && items.every((item) => !item.video)
-      return {type: 'row', items, booklet: booklet || undefined, spaceBefore: row.spaceBefore, spaceAfter: row.spaceAfter}
+      const bookletCaption = booklet ? row.bookletCaption?.trim() || undefined : undefined
+      return {type: 'row', items, booklet: booklet || undefined, bookletCaption, spaceBefore: row.spaceBefore, spaceAfter: row.spaceAfter}
     }).filter((row) => row.type === 'text' ? row.text : row.items.length)
   }
 

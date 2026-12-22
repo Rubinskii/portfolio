@@ -366,6 +366,9 @@ function ProjectEditor({project, documentId}) {
           {!text && <label><input type="checkbox" checked={row.booklet === true} onChange={(event) => update([...path, 'booklet'], event.target.checked)}/> Opnemen in het boekje</label>}
           {text && <button className="visual-button visual-danger" type="button" onClick={() => change([unset(path)])}>Verwijder tekstblok</button>}
         </div>
+        {!text && row.booklet === true && <label className="visual-fields">Bijschrift bij het boekje
+          <input value={row.bookletCaption || ''} onChange={(event) => update([...path, 'bookletCaption'], event.target.value)}/>
+        </label>}
       </details>
     </section>
   }

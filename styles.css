@@ -450,6 +450,13 @@ img {
   margin: clamp(2.5rem, 7vw, 7rem) auto 0;
 }
 
+.booklet-caption {
+  margin-block-end: 0.75rem;
+  color: var(--muted);
+  font-size: var(--meta);
+  text-align: center;
+}
+
 .booklet-pages {
   --booklet-ratio: 1.43;
   aspect-ratio: var(--booklet-ratio);

@@ -268,6 +268,7 @@
   function customLayoutMarkup(item) {
     const sections = [];
     const bookletPages = [];
+    let bookletCaption;
     let rows = [];
     function flushRows() {
       if (rows.length) sections.push(mediaGrid(item, rows));
@@ -281,6 +282,7 @@
           block.items[0]?.editPath?.startsWith('layout[_key=="selection-paris-booklet-');
         if (!studioPreview && (block.booklet || legacyBooklet)) {
           bookletPages.push(...block.items);
+          bookletCaption ||= block.bookletCaption;
         } else {
           rows.push(block);
         }
@@ -299,12 +301,13 @@
       </div>`);
     }
     flushRows();
-    if (bookletPages.length) sections.push(bookletMarkup(item, bookletPages));
+    if (bookletPages.length) sections.push(bookletMarkup(item, bookletPages, bookletCaption));
     return sections.join("");
   }
 
-  function bookletMarkup(item, pages) {
+  function bookletMarkup(item, pages, caption) {
     return `<section class="project-booklet" aria-label="${escapeHtml(item.title)} booklet">
+      ${caption ? `<p class="booklet-caption">${escapeHtml(caption)}</p>` : ""}
       <div class="booklet-pages">
         ${pages.map((entry, index) => {
           const [width, height] = entry.size || [];

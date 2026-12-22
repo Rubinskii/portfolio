@@ -79,6 +79,8 @@ const row = defineType({
     defineField({name: 'booklet', title: 'Opnemen in het boekje', type: 'boolean',
       description: 'Toont de beelden in het doorbladerbare boekje onderaan de projectpagina.',
       validation: (rule) => rule.custom((value, context) => !value || !context.parent?.items?.some((item) => item.kind === 'video') || 'Gebruik alleen afbeeldingen in het boekje.')}),
+    defineField({name: 'bookletCaption', title: 'Bijschrift bij het boekje', type: 'string',
+      description: 'Het eerste ingevulde bijschrift verschijnt boven het boekje.', hidden: ({parent}) => parent?.booklet !== true}),
     defineField({name: 'items', title: 'Beelden en video’s', type: 'array', of: [{type: 'portfolioMedia'}],
       description: 'Versleep de beelden. Kaders die elkaar zouden bedekken, gaan naar een volgende rasterrij.',
       validation: (rule) => rule.required().min(1).max(6)}),
